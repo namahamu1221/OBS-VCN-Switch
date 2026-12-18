@@ -116,7 +116,7 @@ if (-not (Test-Path -LiteralPath $dll)) { throw "DLL not found: $dll" }
 
 Write-Host '[4/4] Packaging OBS 33 plugin folder...'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-$zip = Join-Path $dist 'OBS-VCN-Switch-v0.4.1-beta-windows-x64.zip'
+$zip = Join-Path $dist 'OBS-VCN-Switch-v1.0.0-windows-x64.zip'
 Compress-Archive -Path (Join-Path $stage 'obs-vcn-switch') -DestinationPath $zip -Force
 Write-Host "Created: $zip"
 Write-Host "DLL: $dll"

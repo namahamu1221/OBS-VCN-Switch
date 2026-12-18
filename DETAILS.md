@@ -2,7 +2,7 @@
 
 [READMEに戻る / Back to README](README.md)
 
-**v0.4.1-beta** — AMD Radeonのハードウェアエンコーダー割り当てを切り替えるOBS Studio用プラグイン。
+**v1.0.0** — AMD Radeonのハードウェアエンコーダー割り当てを切り替えるOBS Studio用プラグイン。
 
 Twitch Enhanced BroadcastingのAMD H.264 / HEVCエンコーダーに、配信開始直前にAMFオプションを適用します。画質・ビットレート・配信先・録画設定は変更しません。
 
@@ -30,8 +30,8 @@ Twitch Enhanced BroadcastingのAMD H.264 / HEVCエンコーダーに、配信開
 
 | ファイル | 用途 |
 |---|---|
-| `OBS-VCN-Switch-v0.4.1-beta-windows-x64-setup.exe` | 通常のOBSインストール向け。推奨 |
-| `OBS-VCN-Switch-v0.4.1-beta-windows-x64.zip` | 手動インストール・ポータブル版向け |
+| `OBS-VCN-Switch-v1.0.0-windows-x64-setup.exe` | 通常のOBSインストール向け。推奨 |
+| `OBS-VCN-Switch-v1.0.0-windows-x64.zip` | 手動インストール・ポータブル版向け |
 
 ### インストール
 配信・録画を停止し、OBSを完全に終了してください。以前の試作版や同じ設定に介入するツールは無効化し、重複使用しないでください。
@@ -58,7 +58,7 @@ H.264 は AMF の `NumOfHwInstances`、HEVC は `HevcNumOfHwInstances` を使用
 ### 注意事項
 手動指定はAMFへの要求であり、実際の物理VCNの割り当てを保証するものではありません。診断の「更新成功」は設定値の読み戻し結果です。非対応・通常配信・すでに稼働中のエンコーダーは変更対象外です。エラーや過負荷が生じた場合は配信を停止し、自動分散へ切り替えるか、プラグインを無効化してください。
 
-RX 7900 XTXでv0.3.0-alphaのApex配信7分間エラーなし、v0.4.0-betaのVCN 0/1・日英UI・診断・インストール/アンインストールは実機確認済み。30分以上の配信や他GPUは引き続き検証します。
+RX 7900 XTXでv0.3.0-alphaのApex配信7分間エラーなし、v0.4.0-betaのVCN 0/1・日英UI・診断・インストール/アンインストールは実機確認済み。v0.4.1-betaではAMF検出数（H.264 / HEVC 各2基）、VCN 0/1と自動分散、日英UI・診断表示をRX 7900 XTXで確認済み。30分以上の配信や他GPUは引き続き検証します。
 
 ### アンインストール
 OBS終了後、EXEで導入した場合はWindowsの設定からアンインストール。ZIPで導入した場合は `obs-vcn-switch` フォルダのみ削除します。OBS本体・ユーザー設定は削除しません。
@@ -89,7 +89,7 @@ Diagnostics confirm setting readback, not actual hardware routing. DXGI enumerat
 [BUILD.md](BUILD.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## License / ライセンス
-[GPL-2.0-or-later](LICENSE). Unofficial plugin by namahamu1221. Not affiliated with OBS Project, AMD or Twitch.
+[GPL-2.0-or-later](LICENSE). Unofficial plugin by なまはむ | namahamu1221. Not affiliated with OBS Project, AMD or Twitch.
 
 - [OBS Studio](https://github.com/obsproject/obs-studio)
 - [AMD AMF SDK](https://github.com/GPUOpen-LibrariesAndSDKs/AMF)

@@ -58,6 +58,6 @@ $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 & $iscc (Join-Path $root 'installer/obs-vcn-switch.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)." }
-$setup = Join-Path $dist 'OBS-VCN-Switch-v0.4.1-beta-windows-x64-setup.exe'
+$setup = Join-Path $dist 'OBS-VCN-Switch-v1.0.0-windows-x64-setup.exe'
 if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "Installer not found: $setup" }
 Write-Host "Created: $setup"

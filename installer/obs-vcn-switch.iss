@@ -1,10 +1,10 @@
 ﻿; SPDX-License-Identifier: GPL-2.0-or-later
-#define VcnVersion "0.4.1-beta"
+#define VcnVersion "1.0.0"
 [Setup]
 AppId={{236DC0A6-74F8-4BE2-A311-1DE74D91F318}
 AppName=OBS VCN Switch
 AppVersion={#VcnVersion}
-AppPublisher=namahamu1221
+AppPublisher=なまはむ | namahamu1221
 AppPublisherURL=https://github.com/namahamu1221/OBS-VCN-Switch
 DefaultDirName={commonappdata}\obs-studio\plugins\obs-vcn-switch
 DisableDirPage=yes
@@ -15,7 +15,7 @@ PrivilegesRequired=admin
 OutputDir=..\dist
 OutputBaseFilename=OBS-VCN-Switch-v{#VcnVersion}-windows-x64-setup
 LicenseFile=..\LICENSE
-VersionInfoVersion=0.4.1.0
+VersionInfoVersion=1.0.0.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

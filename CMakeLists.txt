@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(obs-vcn-switch VERSION 0.4.1 LANGUAGES CXX)
+project(obs-vcn-switch VERSION 1.0.0 LANGUAGES CXX)
 find_package(libobs 33.0.3 EXACT CONFIG REQUIRED)
 find_package(obs-frontend-api 33.0.3 EXACT CONFIG REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Core)

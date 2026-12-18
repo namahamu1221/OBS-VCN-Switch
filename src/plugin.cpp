@@ -38,11 +38,11 @@
 
 OBS_DECLARE_MODULE()
 MODULE_EXPORT const char *obs_module_name(void) { return "OBS VCN Switch"; }
-MODULE_EXPORT const char *obs_module_description(void) { return "AMD Enhanced Broadcasting VCN selector v0.4.1-beta"; }
+MODULE_EXPORT const char *obs_module_description(void) { return "AMD Enhanced Broadcasting VCN selector v1.0.0"; }
 
 namespace {
 using namespace vcnswitch;
-constexpr auto tag="[VCN Switch 0.4.1-beta]";
+constexpr auto tag="[VCN Switch 1.0.0]";
 Config config;
 QString config_path;
 QString report;
@@ -280,7 +280,7 @@ void open_dialog()
 {
     auto *parent=static_cast<QWidget*>(obs_frontend_get_main_window());
     QDialog dlg(parent);
-    dlg.setWindowTitle("OBS VCN Switch v0.4.1-beta");
+    dlg.setWindowTitle("OBS VCN Switch v1.0.0");
     dlg.setMinimumWidth(460);
     auto *layout=new QVBoxLayout(&dlg);
     auto *hint=new QLabel(tr("AMD H.264 / HEVC • Enhanced Broadcasting\n設定は次回の配信開始時に適用されます。","AMD H.264 / HEVC • Enhanced Broadcasting\nChanges take effect the next time you start streaming."),&dlg);
@@ -323,7 +323,7 @@ void open_dialog()
     QObject::connect(copy,&QPushButton::clicked,&dlg,[&]{
         QApplication::clipboard()->setText(QString("OBS VCN Switch v%1\nOBS %2\n").arg(QString::fromUtf8(version),QString::fromUtf8(obs_get_version_string()))+gpu->text()+"\n"+details->toPlainText());
     });
-    auto *about=new QLabel("v0.4.1-beta | namahamu1221",&dlg);
+    auto *about=new QLabel(QString::fromUtf8("v1.0.0 | なまはむ | namahamu1221"),&dlg);
     layout->addWidget(about);
     QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){if(show)details->setPlainText(report.isEmpty()?tr("診断結果はまだありません。配信を開始すると表示されます。","No diagnostics yet. Start streaming to generate a report."):report);});
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dlg);

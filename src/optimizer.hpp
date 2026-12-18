@@ -8,7 +8,7 @@
 #include <array>
 
 namespace vcnswitch {
-inline constexpr auto version = "0.4.1-beta";
+inline constexpr auto version = "1.0.0";
 inline constexpr std::string_view prefix = "multitrack video video encoder ";
 inline bool japanese_locale(std::string_view locale) {
     return locale == "ja" || locale.starts_with("ja-") || locale.starts_with("ja_");

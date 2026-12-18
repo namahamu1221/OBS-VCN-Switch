@@ -20,7 +20,7 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 | セットアップ EXE | 普段使いはこちらがおすすめ |
 | ZIP | 手動インストール・ポータブル版向け |
 
-現在は **v0.4.1-beta** の公開準備中です。
+現在は正式版 **v1.0.0** の公開準備中です。
 
 ### 対応環境
 
@@ -32,12 +32,12 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 
 | Radeon | VCN搭載数（AMD公式資料） | 動作確認 |
 |---|---:|---|
-| RX 7900 XTX | 2 | v0.4.0-betaで確認済み |
+| RX 7900 XTX | 2 | v0.4.1-betaで確認済み |
 | RX 7900 XT / GRE、RX 7800 XT、RX 7700 XT | 2 | 未検証 |
 | RX 6800 / 6800 XT、RX 6900 XT / 6950 XT | 2 | 未検証 |
 | RX 6600 / 6700系、RX 7600系、RX 9060 / 9070系 | 1 | VCN 1への切り替え不可 |
 
-[AMD公式のVCN仕様表](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support)。2基搭載でもドライバーによって固定指定が動作しない場合があります。RX 6400 / 6500系はハードウェアエンコード非対応です。他のGPU・OBSバージョンおよびv0.4.1-betaの新しい検出機能は未検証です。
+[AMD公式のVCN仕様表](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support)。2基搭載でもドライバーによって固定指定が動作しない場合があります。RX 6400 / 6500系はハードウェアエンコード非対応です。RX 7900 XTXではv0.4.1-betaの自動検出と各割り当てモードを確認済みです。他のGPU、OBSバージョン、30分以上の配信は未検証です。
 
 ### インストール
 
@@ -107,7 +107,7 @@ A free OBS plugin for Twitch Enhanced Broadcasting. Choose an AMD VCN engine to 
 | Setup EXE | You want a standard installation (recommended) |
 | ZIP | You prefer a manual or portable installation |
 
-**v0.4.1-beta** is currently being prepared for release.
+**v1.0.0**, the first stable release, is currently being prepared.
 
 ### Requirements
 
@@ -119,12 +119,12 @@ A free OBS plugin for Twitch Enhanced Broadcasting. Choose an AMD VCN engine to 
 
 | Radeon | VCN engines (AMD specifications) | Test status |
 |---|---:|---|
-| RX 7900 XTX | 2 | Verified with v0.4.0-beta |
+| RX 7900 XTX | 2 | Verified with v0.4.1-beta |
 | RX 7900 XT / GRE, RX 7800 XT, RX 7700 XT | 2 | Untested |
 | RX 6800 / 6800 XT, RX 6900 XT / 6950 XT | 2 | Untested |
 | RX 6600 / 6700 series, RX 7600 series, RX 9060 / 9070 series | 1 | VCN 1 unavailable |
 
-[AMD official VCN specifications](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support). Two VCNs do not guarantee manual routing support. RX 6400 / 6500 series lack hardware encoding. Other GPUs and OBS versions, and the new v0.4.1-beta detection feature, have not yet been verified. 
+[AMD official VCN specifications](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support). Two VCNs do not guarantee manual routing support. RX 6400 / 6500 series lack hardware encoding. Automatic detection and all assignment modes were verified on the RX 7900 XTX with v0.4.1-beta. Other GPUs, OBS versions and streams of 30 minutes or longer are unverified.
 
 ### Install
 
@@ -183,5 +183,5 @@ AMF property references: [H.264 / AVC](https://github.com/GPUOpen-LibrariesAndSD
 
 ## License / ライセンス
 
-[GPL-2.0-or-later](LICENSE) · Developed by namahamu1221. Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.
+[GPL-2.0-or-later](LICENSE) · Developed by なまはむ | namahamu1221. Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.
 

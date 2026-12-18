@@ -123,21 +123,5 @@ Write-Host "DLL: $dll"
 Write-Host 'OBS was not modified. See README for manual installation.'
 
 if ($Installer) {
-    $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
-    $iscc = if ($compiler) { $compiler.Source } else { $null }
-    if (-not $iscc) {
-        foreach ($programs in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
-            if (-not $programs) { continue }
-            foreach ($major in @('7','6')) {
-                $candidate = Join-Path $programs "Inno Setup $major/ISCC.exe"
-                if (Test-Path -LiteralPath $candidate) { $iscc = $candidate; break }
-            }
-            if ($iscc) { break }
-        }
-    }
-    if (-not $iscc) { throw 'ZIP was built. Install Inno Setup 6.3+ or 7 for -Installer.' }
-    Invoke-Checked $iscc @((Join-Path $root 'installer/obs-vcn-switch.iss'))
-    $setup = Join-Path $dist 'OBS-VCN-Switch-v0.4.0-beta-windows-x64-setup.exe'
-    if (-not (Test-Path -LiteralPath $setup)) { throw "Installer not found: $setup" }
-    Write-Host "Created: $setup"
+    & (Join-Path $PSScriptRoot 'build-installer.ps1')
 }

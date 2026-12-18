@@ -54,7 +54,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Installer
 ```
-ZIPと `dist/OBS-VCN-Switch-v0.4.0-beta-windows-x64-setup.exe` を生成します。管理者権限が必要で、OBS Studio 33.0.3の通常インストール（ProgramData）を対象とします。ポータブル版はZIPを利用してください。インストーラーは旧Lua版を自動削除しません。配信・録画を停止し、OBSを終了してから利用してください。アンインストールはWindowsの設定から行います。OBS本体やユーザー設定は削除しません。
+ZIPと `dist/OBS-VCN-Switch-v0.4.0-beta-windows-x64-setup.exe` を生成します。すでにDLLをビルド済みなら、再ビルドせず次のコマンドでインストーラーだけを生成できます。
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-installer.ps1
+```
+ISCC.exeを自動検出できない場合、`-IsccPath "C:\path\to\ISCC.exe"` で指定してください。管理者権限が必要で、OBS Studio 33.0.3の通常インストール（ProgramData）を対象とします。ポータブル版はZIPを利用してください。インストーラーは旧Lua版を自動削除しません。配信・録画を停止し、OBSを終了してから利用してください。アンインストールはWindowsの設定から行います。OBS本体やユーザー設定は削除しません。
 
 ### インストール（OBS Studio 33.0以降）
 1. 先に旧Luaスクリプトを無効化・削除してOBSを完全に終了する。

@@ -23,6 +23,22 @@ int main() {
     assert(japanese_locale("ja-JP") && japanese_locale("ja") && japanese_locale("ja_JP"));
     assert(!japanese_locale("en-US") && !japanese_locale("javanese"));
     assert(amd_adapter(0x1002,false) && !amd_adapter(0x1002,true) && !amd_adapter(0x10de,false));
+    assert(common_instances({2,2})==2);
+    assert(common_instances({2,1})==1);
+    assert(!common_instances({2,{}}));
+    assert(!common_instances({0,2}));
+    assert(can_select_vcn1(true,{{2,2}}));
+    assert(!can_select_vcn1(true,{{1,1}}));
+    assert(!can_select_vcn1(true,{{2,1}}));
+    assert(!can_select_vcn1(true,{{2,{}}}));
+    assert(!can_select_vcn1(true,{{2,2},{1,1}}));
+    assert(can_select_vcn1(true,{{2,2},{2,3}}));
+    assert(!can_select_vcn1(false,{{2,2}}));
+    assert(!can_select_vcn1(true,{}));
+    assert(!mode_allowed(Mode::Vcn1,false));
+    assert(mode_allowed(Mode::Vcn1,true));
+    assert(mode_allowed(Mode::Vcn0,false));
+    assert(mode_allowed(Mode::Auto,false));
     assert(outcome(false,0,0,0,0)==Outcome::Disabled);
     assert(outcome(true,0,0,0,0)==Outcome::NoTargets);
     assert(outcome(true,5,5,0,0)==Outcome::AllUpdated);
@@ -30,5 +46,5 @@ int main() {
     assert(outcome(true,5,4,1,0)==Outcome::Partial);
     assert(outcome(true,5,0,5,0)==Outcome::Skipped);
     assert(outcome(true,5,0,4,1)==Outcome::Failed);
-    std::cout<<"PASS: C++ codec selection, per-track, safe option rewrite, idempotence, malformed input, skip\n";
+    std::cout<<"PASS: C++ codec selection, per-track, safe option rewrite, idempotence, malformed input, skip, VCN capability gating\n";
 }

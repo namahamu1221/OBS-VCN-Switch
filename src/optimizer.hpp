@@ -8,7 +8,7 @@
 #include <array>
 
 namespace vcnswitch {
-inline constexpr auto version = "0.4.0-beta";
+inline constexpr auto version = "0.4.1-beta";
 inline constexpr std::string_view prefix = "multitrack video video encoder ";
 inline bool japanese_locale(std::string_view locale) {
     return locale == "ja" || locale.starts_with("ja-") || locale.starts_with("ja_");
@@ -24,6 +24,25 @@ inline Outcome outcome(bool enabled,unsigned found,unsigned updated,unsigned ski
 }
 inline bool amd_adapter(unsigned vendor,bool software) { return vendor==0x1002u && !software; }
 enum class Mode { Auto, Vcn0, Vcn1, Keep, PerTrack };
+// AMF reports encoder instances per codec, not a verified physical routing.
+struct EncoderCaps {
+    std::optional<unsigned> avc, hevc;
+};
+inline std::optional<unsigned> common_instances(const EncoderCaps &caps) {
+    if (!caps.avc || !caps.hevc || !*caps.avc || !*caps.hevc) return {};
+    return *caps.avc < *caps.hevc ? caps.avc : caps.hevc;
+}
+inline bool can_select_vcn1(bool complete, const std::vector<EncoderCaps> &adapters) {
+    if (!complete || adapters.empty()) return false;
+    for (const auto &caps : adapters) {
+        auto n=common_instances(caps);
+        if (!n || *n<2) return false;
+    }
+    return true;
+}
+inline bool mode_allowed(Mode mode, bool vcn1_available) {
+    return mode != Mode::Vcn1 || vcn1_available;
+}
 inline constexpr int track_count = 8;
 struct Config {
     bool enabled = true, advanced = false, verbose = true;

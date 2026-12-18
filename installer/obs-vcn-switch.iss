@@ -1,5 +1,5 @@
 ﻿; SPDX-License-Identifier: GPL-2.0-or-later
-#define VcnVersion "0.4.0-beta"
+#define VcnVersion "0.4.1-beta"
 [Setup]
 AppId={{236DC0A6-74F8-4BE2-A311-1DE74D91F318}
 AppName=OBS VCN Switch
@@ -15,7 +15,7 @@ PrivilegesRequired=admin
 OutputDir=..\dist
 OutputBaseFilename=OBS-VCN-Switch-v{#VcnVersion}-windows-x64-setup
 LicenseFile=..\LICENSE
-VersionInfoVersion=0.4.0.0
+VersionInfoVersion=0.4.1.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

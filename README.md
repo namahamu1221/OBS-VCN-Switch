@@ -20,7 +20,7 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 | セットアップ EXE | 普段使いはこちらがおすすめ |
 | ZIP | 手動インストール・ポータブル版向け |
 
-現在は **v0.4.0-beta** の公開準備中です。
+現在は **v0.4.1-beta** の公開準備中です。
 
 ### 対応環境
 
@@ -28,7 +28,16 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 - AMD Radeon RX 7900 XTXで動作確認済み
 - Enhanced BroadcastingのH.264 / HEVC配信
 
-他のGPU・OBSバージョンは未検証です。
+#### 対応GPUの目安
+
+| Radeon | VCN搭載数（AMD公式資料） | 動作確認 |
+|---|---:|---|
+| RX 7900 XTX | 2 | v0.4.0-betaで確認済み |
+| RX 7900 XT / GRE、RX 7800 XT、RX 7700 XT | 2 | 未検証 |
+| RX 6800 / 6800 XT、RX 6900 XT / 6950 XT | 2 | 未検証 |
+| RX 6600 / 6700系、RX 7600系、RX 9060 / 9070系 | 1 | VCN 1への切り替え不可 |
+
+[AMD公式のVCN仕様表](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support)。2基搭載でもドライバーによって固定指定が動作しない場合があります。RX 6400 / 6500系はハードウェアエンコード非対応です。他のGPU・OBSバージョンおよびv0.4.1-betaの新しい検出機能は未検証です。
 
 ### インストール
 
@@ -47,7 +56,15 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 |---|---|
 | SmartAccess Video（自動分散） | AMDドライバーに割り当てを任せる |
 | VCN 0 固定 | エンジン0を指定 |
-| VCN 1 固定（初期値） | エンジン1を指定 |
+| VCN 1 固定（利用可能な場合の初期値） | エンジン1を指定 |
+
+GPUの名前とH.264 / HEVCそれぞれの利用可能なエンコーダー数をAMF（AMDドライバー）から自動取得します。
+
+- **2基以上：** VCN 0 / VCN 1 / 自動分散を選択できます。
+- **1基のみ、または取得できない場合：** VCN 1はグレーアウトします。VCN 0または自動分散を選べます。
+- 複数のAMD GPUがある場合は、誤指定を防ぐため全GPU・両コーデックで2基以上を確認できた場合のみVCN 1を有効にします。
+
+保存済みのVCN 1が利用できなくなった場合、設定画面では自動分散が選択されます。OKで保存するまでは元の設定を維持し、配信開始時にも再検出して不明・非対応ならVCN 1の適用をスキップします。表示数はAMFが返す利用可能なエンコーダー数で、実際の物理的な割り当てを保証するものではありません。
 
 設定は次回配信開始時に反映されます。固定指定は実験的です。問題があれば配信を停止し、自動分散に切り替えるか無効化してください。
 
@@ -67,7 +84,7 @@ Enhanced Broadcastingを使わない場合は、OBS標準の設定でVCN割り�
 | VCN 0 固定 | `EnableEncoderSmartAccessVideo=false EncoderInstance=0` | `HevcEnableEncoderSmartAccessVideo=false HevcEncoderInstance=0` |
 | VCN 1 固定 | `EnableEncoderSmartAccessVideo=false EncoderInstance=1` | `HevcEnableEncoderSmartAccessVideo=false HevcEncoderInstance=1` |
 
-これはPowerShellなどのコマンドではなく、OBSのオプション欄に入力するパラメーターです。以前のVCN・SmartAccess Video指定だけを置き換え、その他の設定は維持してください。自動分散の場合は固定指定のパラメーターを削除します。配信を再開し、タスク マネージャーで動作を確認してください。GPUやドライバーによっては指定が反映されない場合があります。
+これはPowerShellなどのコマンドではなく、OBSのオプション欄に入力するパラメーターです。以前のVCN・SmartAccess Video指定だけを置き換え、その他の設定は維持してください。自動分散の場合は固定指定のパラメーターを削除します。配信を再開し、タスク マネージャーで動作を確認してください。GPUやドライバーによっては指定が反映されない場合があります。VCN 1の指定は2基以上の対応を確認できるGPUに限って使用してください。
 
 Enhanced Broadcastingでは配信用エンコーダーが別途生成されるため、上記の通常配信設定では反映されないことがあります。その場合にOBS VCN Switchを使用します。
 
@@ -90,7 +107,7 @@ A free OBS plugin for Twitch Enhanced Broadcasting. Choose an AMD VCN engine to 
 | Setup EXE | You want a standard installation (recommended) |
 | ZIP | You prefer a manual or portable installation |
 
-**v0.4.0-beta** is currently being prepared for release.
+**v0.4.1-beta** is currently being prepared for release.
 
 ### Requirements
 
@@ -98,7 +115,16 @@ A free OBS plugin for Twitch Enhanced Broadcasting. Choose an AMD VCN engine to 
 - Tested on AMD Radeon RX 7900 XTX
 - Enhanced Broadcasting with H.264 / HEVC
 
-Other GPUs and OBS versions have not yet been verified.
+#### GPU compatibility
+
+| Radeon | VCN engines (AMD specifications) | Test status |
+|---|---:|---|
+| RX 7900 XTX | 2 | Verified with v0.4.0-beta |
+| RX 7900 XT / GRE, RX 7800 XT, RX 7700 XT | 2 | Untested |
+| RX 6800 / 6800 XT, RX 6900 XT / 6950 XT | 2 | Untested |
+| RX 6600 / 6700 series, RX 7600 series, RX 9060 / 9070 series | 1 | VCN 1 unavailable |
+
+[AMD official VCN specifications](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/GPU-and-APU-HW-Features-and-Support). Two VCNs do not guarantee manual routing support. RX 6400 / 6500 series lack hardware encoding. Other GPUs and OBS versions, and the new v0.4.1-beta detection feature, have not yet been verified. 
 
 ### Install
 
@@ -117,7 +143,15 @@ Stop streaming and recording, close OBS completely, and disable other tools that
 |---|---|
 | SmartAccess Video (automatic assignment) | Let the AMD driver manage assignment |
 | VCN 0 (fixed) | Request engine 0 |
-| VCN 1 (fixed, default) | Request engine 1 |
+| VCN 1 (fixed, default when available) | Request engine 1 |
+
+The plugin automatically queries the AMD driver (AMF) for available H.264 and HEVC encoder instances.
+
+- **Two or more:** VCN 0, VCN 1 and automatic assignment are selectable.
+- **One or unknown:** VCN 1 is grayed out; VCN 0 and automatic assignment remain selectable.
+- With multiple AMD GPUs, VCN 1 is enabled only if both codecs report at least two instances on every AMD GPU.
+
+If a saved VCN 1 setting becomes unavailable, the dialog selects automatic assignment for review; OK saves it, Cancel preserves the stored setting. At stream start the plugin checks again and skips unavailable VCN 1 requests, leaving original encoder settings unchanged. AMF instance counts do not guarantee physical routing.
 
 Changes apply to the next stream. Fixed assignment is experimental. If streaming becomes unstable, stop and switch to automatic assignment or disable the plugin.
 
@@ -135,7 +169,7 @@ Without Enhanced Broadcasting, you can request VCN assignment using the built-in
 | VCN 0 (fixed) | `EnableEncoderSmartAccessVideo=false EncoderInstance=0` | `HevcEnableEncoderSmartAccessVideo=false HevcEncoderInstance=0` |
 | VCN 1 (fixed) | `EnableEncoderSmartAccessVideo=false EncoderInstance=1` | `HevcEnableEncoderSmartAccessVideo=false HevcEncoderInstance=1` |
 
-These are encoder parameters, not shell commands. Replace only the previous VCN/SmartAccess Video options; preserve unrelated options. Remove fixed instance options when selecting automatic assignment. Restart streaming and verify the result in Task Manager. Support varies by GPU and driver.
+These are encoder parameters, not shell commands. Replace only the previous VCN/SmartAccess Video options; preserve unrelated options. Remove fixed instance options when selecting automatic assignment. Restart streaming and verify the result in Task Manager. Support varies by GPU and driver. Use VCN 1 only on hardware with confirmed support for multiple encoder instances.
 
 Enhanced Broadcasting creates separate streaming encoders, so the standard streaming options may not be applied to them. That is why OBS VCN Switch is useful.
 

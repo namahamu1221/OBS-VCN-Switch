@@ -46,6 +46,15 @@ TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。Radeon�
 - **EXE:** ダウンロードしたセットアップを実行し、案内に従います。
 - **ZIP:** 展開した `obs-vcn-switch` フォルダを `C:\ProgramData\obs-studio\plugins\` にコピーします。ポータブル版はOBS本体の `plugins` フォルダへコピーしてください。
 
+### アップデート方法
+
+**通常、旧バージョンのアンインストールは不要です。** 配信・録画を停止して、OBSを完全に終了してから更新してください。
+
+- **EXEで導入した場合:** 新しいセットアップEXEをそのまま実行します。既存のプラグインが上書きされます。
+- **ZIPで導入した場合:** 新しいZIPを展開し、以前と同じ場所の `obs-vcn-switch` フォルダに上書きコピーします。別の場所に重複インストールしないでください。
+
+設定はプラグイン本体とは別に保存されるため、通常は有効・無効やVCN割り当てが引き継がれます。更新後はOBSを起動し、**ツール → OBS VCN Switch** でバージョンと設定を確認してください。
+
 ### 使い方
 
 1. OBSを起動し、**ツール → OBS VCN Switch** を開く。
@@ -133,6 +142,15 @@ Stop streaming and recording, close OBS completely, and disable other tools that
 - **EXE:** Run the setup file and follow the instructions.
 - **ZIP:** Extract and copy the `obs-vcn-switch` folder to `C:\ProgramData\obs-studio\plugins\`. For portable OBS, copy it to the OBS installation's `plugins` folder.
 
+### Update
+
+**You do not normally need to uninstall the previous version.** Stop streaming and recording and close OBS completely before updating.
+
+- **EXE installation:** Run the new setup EXE over the existing installation.
+- **ZIP installation:** Extract the new ZIP and overwrite the existing `obs-vcn-switch` folder in the same location. Do not install a duplicate copy elsewhere.
+
+Settings are stored separately from the plugin files, so the enabled state and VCN assignment are normally retained. Restart OBS and verify the version and settings in **Tools → OBS VCN Switch**.
+
 ### Use
 
 1. Open OBS and select **Tools → OBS VCN Switch**.
@@ -183,5 +201,5 @@ AMF property references: [H.264 / AVC](https://github.com/GPUOpen-LibrariesAndSD
 
 ## License / ライセンス
 
-[GPL-2.0-or-later](LICENSE) · Developed by なまはむ | namahamu1221. Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.
+[GPL-2.0-or-later](LICENSE) · Developed by [なまはむ | namahamu1221](https://x.com/namahamu1221). Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.
 

@@ -60,6 +60,9 @@ H.264 は AMF の `NumOfHwInstances`、HEVC は `HevcNumOfHwInstances` を使用
 
 RX 7900 XTXでv0.3.0-alphaのApex配信7分間エラーなし、v0.4.0-betaのVCN 0/1・日英UI・診断・インストール/アンインストールは実機確認済み。v0.4.1-betaではAMF検出数（H.264 / HEVC 各2基）、VCN 0/1と自動分散、日英UI・診断表示をRX 7900 XTXで確認済み。30分以上の配信や他GPUは引き続き検証します。
 
+### アップデート
+通常はアンインストール不要です。[READMEのアップデート方法](README.md#アップデート方法)を参照してください。
+
 ### アンインストール
 OBS終了後、EXEで導入した場合はWindowsの設定からアンインストール。ZIPで導入した場合は `obs-vcn-switch` フォルダのみ削除します。OBS本体・ユーザー設定は削除しません。
 
@@ -81,7 +84,7 @@ Choose the versioned Windows x64 setup EXE for standard installations, or ZIP fo
 
 Run the installer (administrator rights required), or extract the ZIP and copy its `obs-vcn-switch` directory into `C:\ProgramData\obs-studio\plugins\`. For portable OBS, use the `plugins` directory in the OBS installation root. Do not copy to `core`.
 
-Open Tools → OBS VCN Switch, enable it and choose VCN 0, VCN 1, or SmartAccess Video (automatic). VCN 1 is the default when available. Changes apply to the next stream. To remove, uninstall via Windows Settings or delete only the manually installed plugin directory while OBS is closed.
+Open Tools → OBS VCN Switch, enable it and choose VCN 0, VCN 1, or SmartAccess Video (automatic). VCN 1 is the default when available. Changes apply to the next stream. To update, see the [update instructions](README.md#update); normally no uninstall is required. To remove, uninstall via Windows Settings or delete only the manually installed plugin directory while OBS is closed.
 
 Diagnostics confirm setting readback, not actual hardware routing. DXGI enumerates AMD adapters and AMF capability queries report available encoder instances per codec. The plugin does not initialize encoding or submit frames during the query. VCN 1 is enabled only when every AMD adapter reports at least two instances for both AVC and HEVC and enumeration completes successfully. Missing or invalid counts are unknown, not proof of a single VCN. At stream start it rechecks and skips unavailable VCN 1 requests without rewriting the original settings. This does not guarantee physical routing. Verify with Task Manager and OBS statistics. If streaming is unstable, stop and switch to automatic or disable the plugin. Extended-duration and additional GPU tests are pending.
 
@@ -89,7 +92,7 @@ Diagnostics confirm setting readback, not actual hardware routing. DXGI enumerat
 [BUILD.md](BUILD.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## License / ライセンス
-[GPL-2.0-or-later](LICENSE). Unofficial plugin by なまはむ | namahamu1221. Not affiliated with OBS Project, AMD or Twitch.
+[GPL-2.0-or-later](LICENSE). Unofficial plugin by [なまはむ | namahamu1221](https://x.com/namahamu1221). Not affiliated with OBS Project, AMD or Twitch.
 
 - [OBS Studio](https://github.com/obsproject/obs-studio)
 - [AMD AMF SDK](https://github.com/GPUOpen-LibrariesAndSDKs/AMF)

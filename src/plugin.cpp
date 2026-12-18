@@ -323,7 +323,12 @@ void open_dialog()
     QObject::connect(copy,&QPushButton::clicked,&dlg,[&]{
         QApplication::clipboard()->setText(QString("OBS VCN Switch v%1\nOBS %2\n").arg(QString::fromUtf8(version),QString::fromUtf8(obs_get_version_string()))+gpu->text()+"\n"+details->toPlainText());
     });
-    auto *about=new QLabel(QString::fromUtf8("v1.0.0 | なまはむ | namahamu1221"),&dlg);
+    auto *about=new QLabel(QString::fromUtf8("v%1 | <a href=\"https://x.com/namahamu1221\">なまはむ | namahamu1221</a>")
+                              .arg(QString::fromUtf8(version)),&dlg);
+    about->setTextFormat(Qt::RichText);
+    about->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    about->setOpenExternalLinks(true);
+    about->setToolTip(tr("X（Twitter）のプロフィールを開く","Open X (Twitter) profile"));
     layout->addWidget(about);
     QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){if(show)details->setPlainText(report.isEmpty()?tr("診断結果はまだありません。配信を開始すると表示されます。","No diagnostics yet. Start streaming to generate a report."):report);});
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dlg);

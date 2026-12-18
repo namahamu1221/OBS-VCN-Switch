@@ -174,11 +174,13 @@ void on_event(enum obs_frontend_event event,void *)
         .arg(c.found).arg(c.updated).arg(c.skipped).arg(c.failed);
     if(!c.found)note(c,LOG_WARNING,"No multitrack encoders found. Normal stream or unsupported OBS timing.");
     report=last_time+"\n"+outcome_label(outcome(true,c.found,c.updated,c.skipped,c.failed))+
-        "\n"+tr("検出 / 更新 / スキップ / 失敗: ","Found / Updated / Skipped / Failed: ")+
-        QString("%1 / %2 / %3 / %4").arg(c.found).arg(c.updated).arg(c.skipped).arg(c.failed)+
+        "\n"+tr("検出: %1 件","Found: %1").arg(c.found)+
+        "\n"+tr("更新成功: %1 件","Updated: %1").arg(c.updated)+
+        "\n"+tr("スキップ: %1 件","Skipped: %1").arg(c.skipped)+
+        "\n"+tr("失敗: %1 件","Failed: %1").arg(c.failed)+
         "\n"+tr("実際のVCN割り当ては未検証（タスクマネージャー等で確認）。",
                     "Physical VCN routing is not verified; check Task Manager.")+
-        "\n"+summary+"\n"+c.lines.join("\n");
+        "\n\n"+c.lines.join("\n\n");
     blog(LOG_INFO,"%s %s",tag,qPrintable(summary));
 }
 void open_dialog()

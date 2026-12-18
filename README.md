@@ -208,6 +208,10 @@ AMF property references: [H.264 / AVC](https://github.com/GPUOpen-LibrariesAndSD
 Twitch Enhanced Broadcasting（H.264 / HEVC）使用時のタスク マネージャーの表示例です。  
 Example Task Manager readings while using Twitch Enhanced Broadcasting (H.264 / HEVC).
 
+測定時は **AMD Software: Adrenalin Editionのインスタントリプレイを有効** にしており、Chrome、Visual Studio Code、Windowsのデスクトップ描画などもGPUを使用していました。別途確認したプロセス一覧では Radeon Settings: Host Service が Video Codec 0 を使用していました。
+
+**AMD Software: Adrenalin Edition Instant Replay was enabled** during the captures. Chrome, Visual Studio Code and Windows desktop rendering also used the GPU. A separate process view showed Radeon Settings: Host Service using Video Codec 0.
+
 | モード / Mode | Video Codec 0 | Video Codec 1 |
 |---|---:|---:|
 | VCN 0 固定 / Fixed | 72% | 0% |

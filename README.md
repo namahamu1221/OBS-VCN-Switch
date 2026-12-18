@@ -1,85 +1,109 @@
 # OBS VCN Switch
 
-**v0.4.0-beta** — AMD Radeonのハードウェアエンコーダー割り当てを切り替えるOBS Studio用プラグイン。
+**Radeonの動画エンコード負荷を、使いたいエンジンに切り替える。**  
+Choose which AMD video encoder engine OBS Enhanced Broadcasting uses.
 
-Twitch Enhanced BroadcastingのAMD H.264 / HEVCエンコーダーに、配信開始直前にAMFオプションを適用します。画質・ビットレート・配信先・録画設定は変更しません。
-
-[日本語](#日本語) | [English](#english)
+[日本語](#日本語) | [English](#english) | [詳細ガイド / Detailed guide](DETAILS.md)
 
 ## 日本語
 
-### 対応環境
-- Windows x64 / OBS Studio 33.0.3
-- AMD Radeon RX 7900 XTXで実機確認済み
-- AMD H.264 / HEVC（AV1および非AMFエンコーダーは対象外）
-
-他のGPU・ドライバー・OBSのバージョンは未検証です。AMD GPU検出はアダプター名の表示に限り、VCN数や手動指定の対応を保証しません。
-
-### 機能
-- VCN 0 / VCN 1の一括指定、SmartAccess Videoによる自動分散
-- 有効 / 無効の切り替え、設定保存
-- OBSの表示言語に連動する日本語・英語UI
-- GPU名の検出、診断結果表示・コピー
+TwitchのEnhanced Broadcasting向けの無料OBSプラグインです。RadeonのインスタントリプレイとOBS配信のエンコード負荷を分けたいときや、自動分散したいときに使えます。配信画質・録画設定は変更しません。
 
 ### ダウンロード
-配布は [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases) から行う予定です。公開前は[ビルド手順](BUILD.md)を参照してください。
 
-| ファイル | 用途 |
+**[GitHub Releases — ダウンロードページ](https://github.com/namahamu1221/OBS-VCN-Switch/releases)**
+
+| ファイル | 選び方 |
 |---|---|
-| `OBS-VCN-Switch-v0.4.0-beta-windows-x64-setup.exe` | 通常のOBSインストール向け。推奨 |
-| `OBS-VCN-Switch-v0.4.0-beta-windows-x64.zip` | 手動インストール・ポータブル版向け |
+| セットアップ EXE | 普段使いはこちらがおすすめ |
+| ZIP | 手動インストール・ポータブル版向け |
+
+現在は **v0.4.0-beta** の公開準備中です。
+
+### 対応環境
+
+- Windows x64 / OBS Studio 33.0.3
+- AMD Radeon RX 7900 XTXで動作確認済み
+- Enhanced BroadcastingのH.264 / HEVC配信
+
+他のGPU・OBSバージョンは未検証です。
 
 ### インストール
-配信・録画を停止し、OBSを完全に終了してください。以前の試作版や同じ設定に介入するツールは無効化し、重複使用しないでください。
 
-**EXE:** セットアップを実行して案内に従います。管理者権限が必要です。
+配信・録画を停止し、OBSを完全に終了してください。同じ設定を変更する他のツールは無効にします。
 
-**ZIP:** 展開した `obs-vcn-switch` フォルダを次のフォルダにコピーします。
-
-```text
-C:\ProgramData\obs-studio\plugins\
-```
-DLLの最終配置は `C:\ProgramData\obs-studio\plugins\obs-vcn-switch\obs-vcn-switch.dll` です。ポータブル版ではOBSルートの `plugins` フォルダを使用してください。OBSの `core` フォルダにはコピーしないでください。
+- **EXE:** ダウンロードしたセットアップを実行し、案内に従います。
+- **ZIP:** 展開した `obs-vcn-switch` フォルダを `C:\ProgramData\obs-studio\plugins\` にコピーします。ポータブル版はOBS本体の `plugins` フォルダへコピーしてください。
 
 ### 使い方
-1. OBSを起動し、「ツール」→「OBS VCN Switch」を開く。
-2. 有効化し、VCN 0・VCN 1・SmartAccess Videoから選択する。初期値はVCN 1。
-3. Twitch Enhanced Broadcastingを有効にして配信を開始する。変更は次回配信開始時に反映されます。
-4. 診断結果、OBSの統計、タスクマネージャーの Video Codec 0/1 を確認する。
 
-### 注意事項
-手動指定はAMFへの要求であり、実際の物理VCNの割り当てを保証するものではありません。診断の「更新成功」は設定値の読み戻し結果です。非対応・通常配信・すでに稼働中のエンコーダーは変更対象外です。エラーや過負荷が生じた場合は配信を停止し、自動分散へ切り替えるか、プラグインを無効化してください。
+1. OBSを起動し、**ツール → OBS VCN Switch** を開く。
+2. プラグインを有効にして、VCN割り当てを選ぶ。
+3. TwitchのEnhanced Broadcastingを有効にし、配信を開始する。
 
-RX 7900 XTXでv0.3.0-alphaのApex配信7分間エラーなし、v0.4.0-betaのVCN 0/1・日英UI・診断・インストール/アンインストールは実機確認済み。30分以上の配信や他GPUは引き続き検証します。
+| 設定 | 用途 |
+|---|---|
+| SmartAccess Video（自動分散） | AMDドライバーに割り当てを任せる |
+| VCN 0 固定 | エンジン0を指定 |
+| VCN 1 固定（初期値） | エンジン1を指定 |
 
-### アンインストール
-OBS終了後、EXEで導入した場合はWindowsの設定からアンインストール。ZIPで導入した場合は `obs-vcn-switch` フォルダのみ削除します。OBS本体・ユーザー設定は削除しません。
+設定は次回配信開始時に反映されます。固定指定は実験的です。問題があれば配信を停止し、自動分散に切り替えるか無効化してください。
+
+**詳しく知りたい方へ:** [詳細ガイド](DETAILS.md)（動作仕様・診断・制限事項・アンインストール）
+
+---
 
 ## English
 
-OBS VCN Switch sets AMD AMF VCN routing options for OBS Enhanced Broadcasting H.264/HEVC encoders without changing the stream quality, bitrate or recording settings.
+A free OBS plugin for Twitch Enhanced Broadcasting. Choose an AMD VCN engine to help separate streaming from Radeon Instant Replay, or use automatic assignment, without changing stream quality or recording settings.
+
+### Download
+
+**[GitHub Releases — download page](https://github.com/namahamu1221/OBS-VCN-Switch/releases)**
+
+| File | Choose this if… |
+|---|---|
+| Setup EXE | You want a standard installation (recommended) |
+| ZIP | You prefer a manual or portable installation |
+
+**v0.4.0-beta** is currently being prepared for release.
 
 ### Requirements
-- Windows x64 and OBS Studio 33.0.3.
-- Tested on AMD Radeon RX 7900 XTX. Other GPUs/drivers and OBS versions are not yet verified.
-- AMD H.264 / HEVC only. AV1 and non-AMF encoders are excluded.
 
-### Download and install
-Release packages are planned for [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases). Until published, see the [build instructions](BUILD.md).
+- Windows x64 / OBS Studio 33.0.3
+- Tested on AMD Radeon RX 7900 XTX
+- Enhanced Broadcasting with H.264 / HEVC
 
-Choose the versioned Windows x64 setup EXE for standard installations, or ZIP for manual/portable installations. Stop streaming and recording, close OBS, and disable any earlier experimental routing tools before installing.
+Other GPUs and OBS versions have not yet been verified.
 
-Run the installer (administrator rights required), or extract the ZIP and copy its `obs-vcn-switch` directory into `C:\ProgramData\obs-studio\plugins\`. For portable OBS, use the `plugins` directory in the OBS installation root. Do not copy to `core`.
+### Install
 
-Open Tools → OBS VCN Switch, enable it and choose VCN 0, VCN 1, or SmartAccess Video (automatic). VCN 1 is the default. Changes apply to the next stream. To remove, uninstall via Windows Settings or delete only the manually installed plugin directory while OBS is closed.
+Stop streaming and recording, close OBS completely, and disable other tools that modify the same encoder settings.
 
-Diagnostics confirm setting readback, not actual hardware routing. Adapter detection does not guarantee dual VCN or manual routing support. Verify with Task Manager and OBS statistics. If streaming is unstable, stop and switch to automatic or disable the plugin. Extended-duration and additional GPU tests are pending.
+- **EXE:** Run the setup file and follow the instructions.
+- **ZIP:** Extract and copy the `obs-vcn-switch` folder to `C:\ProgramData\obs-studio\plugins\`. For portable OBS, copy it to the OBS installation's `plugins` folder.
+
+### Use
+
+1. Open OBS and select **Tools → OBS VCN Switch**.
+2. Enable the plugin and select your VCN assignment.
+3. Enable Twitch Enhanced Broadcasting and start streaming.
+
+| Mode | Purpose |
+|---|---|
+| SmartAccess Video (automatic assignment) | Let the AMD driver manage assignment |
+| VCN 0 (fixed) | Request engine 0 |
+| VCN 1 (fixed, default) | Request engine 1 |
+
+Changes apply to the next stream. Fixed assignment is experimental. If streaming becomes unstable, stop and switch to automatic assignment or disable the plugin.
+
+See the [detailed guide](DETAILS.md) for diagnostics, limitations and uninstall instructions.
 
 ## Development / 開発者向け
-[BUILD.md](BUILD.md) · [CHANGELOG.md](CHANGELOG.md)
+
+[Build instructions / ビルド手順](BUILD.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/namahamu1221/OBS-VCN-Switch/issues)
 
 ## License / ライセンス
-[GPL-2.0-or-later](LICENSE). Unofficial plugin by namahamu1221. Not affiliated with OBS Project, AMD or Twitch.
 
-- [OBS Studio](https://github.com/obsproject/obs-studio)
-- [AMD AMF SDK](https://github.com/GPUOpen-LibrariesAndSDKs/AMF)
+[GPL-2.0-or-later](LICENSE) · Developed by namahamu1221. Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.
+

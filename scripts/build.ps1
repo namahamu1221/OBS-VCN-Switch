@@ -5,7 +5,8 @@ param(
     [string]$ObsSdk,
     [string]$Qt,
     [string]$Generator = 'Visual Studio 18 2026',
-    [string]$Toolset = 'v143,version=14.44'
+    [string]$Toolset = 'v143,version=14.44',
+    [switch]$Fresh
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -99,8 +100,14 @@ if ($ObsSdk -or $Qt) {
     $pluginArgs += "-DQt6_DIR=$(Join-Path $qtPath 'lib/cmake/Qt6')"
 }
 Write-Host '[3/4] Building OBS VCN Switch...'
-Invoke-Checked cmake (@('-S',$root,'-B',$build,'-G',$Generator,
-    '-A',"x64,version=$sdkVersion",'-T',$Toolset) + $pluginArgs)
+# CMake serializes CMAKE_MODULE_PATH into its compiler try_compile project.
+# Windows backslashes (e.g. C:\Users) would be parsed as escape sequences.
+# Normalize every CMake package path, including semicolon-separated prefixes.
+$pluginArgs = @($pluginArgs | ForEach-Object { $_.Replace('\', '/') })
+$configureArgs = @('-S',$root,'-B',$build,'-G',$Generator,
+    '-A',"x64,version=$sdkVersion",'-T',$Toolset) + $pluginArgs
+if ($Fresh) { $configureArgs = @('--fresh') + $configureArgs }
+Invoke-Checked cmake $configureArgs
 Invoke-Checked cmake @('--build',$build,'--config',$configuration,'--parallel')
 Invoke-Checked cmake @('--install',$build,'--config',$configuration,'--prefix',$stage)
 $dll = Join-Path $stage 'obs-vcn-switch/obs-vcn-switch.dll'

@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 - 配布 ZIP: `dist/OBS-VCN-Switch-v0.3.0-alpha-windows-x64.zip`
 - SDK/中間ファイル: `.deps/` と `build/`（Git管理対象外）
 
-既存のOBS 33.0.3の開発用SDKと対応するQtを利用する場合は、`-ObsSdk` と `-Qt` の両方を指定することもできます。通常のOBSインストールは開発用SDKではありません。CMakeキャッシュに別のSDKやジェネレーターが残る場合は、ローカルの `build/` を別名に退避して再実行してください。
+既存のOBS 33.0.3の開発用SDKと対応するQtを利用する場合は、`-ObsSdk` と `-Qt` の両方を指定することもできます。通常のOBSインストールは開発用SDKではありません。CMakeキャッシュに別のSDKやジェネレーターが残る場合、または設定に失敗した場合は、ビルドコマンド末尾に `-Fresh` を付けてプラグイン側のCMakeキャッシュを再生成できます。OBS SDKのキャッシュとダウンロード済みの依存関係は保持されます。
 
 ### インストール（OBS Studio 33.0以降）
 1. 先に旧Luaスクリプトを無効化・削除してOBSを完全に終了する。

@@ -246,6 +246,10 @@ These are snapshots of engine utilization, including other applications. Results
 
 [Build instructions / ビルド手順](BUILD.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/namahamu1221/OBS-VCN-Switch/issues)
 
+## Project policies / 運用ポリシー
+
+[Code signing policy / コード署名ポリシー](CODE_SIGNING_POLICY.md) · [Privacy / プライバシー](PRIVACY.md) · [Code of conduct / 行動規範](CODE_OF_CONDUCT.md)
+
 ## License / ライセンス
 
 [GPL-2.0-or-later](LICENSE) · Developed by [なまはむ | namahamu1221](https://x.com/namahamu1221). Unofficial plugin; not affiliated with OBS Project, AMD or Twitch.

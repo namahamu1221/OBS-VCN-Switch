@@ -45,3 +45,5 @@ Fixed assignment is experimental. Other GPUs, single-VCN hardware, streams of 30
 [README and instructions](https://github.com/namahamu1221/OBS-VCN-Switch/blob/v1.0.0/README.md) · [Report an issue](https://github.com/namahamu1221/OBS-VCN-Switch/issues)
 
 GPL-2.0-or-later · [なまはむ | namahamu1221](https://x.com/namahamu1221)
+
+[Code signing policy / コード署名ポリシー](https://github.com/namahamu1221/OBS-VCN-Switch/blob/v1.0.0/CODE_SIGNING_POLICY.md) · [Privacy policy / プライバシーポリシー](https://github.com/namahamu1221/OBS-VCN-Switch/blob/v1.0.0/PRIVACY.md)

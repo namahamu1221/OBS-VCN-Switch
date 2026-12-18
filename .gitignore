@@ -1,0 +1,11 @@
+/build/
+/staging/
+/dist/
+/.deps/
+*.dll
+*.pdb
+*.lib
+*.obj
+*.exe
+*.zip
+.vs/

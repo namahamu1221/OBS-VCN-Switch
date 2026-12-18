@@ -10,6 +10,8 @@ Twitch Enhanced BroadcastingのAMD H.264 / HEVCエンコーダーに、配信開
 
 ## 日本語
 
+通常配信ではプラグインは不要です。[OBS標準のAMFオプション設定例](README.md#standard-streaming-ja)を参照してください。
+
 ### 対応環境
 - Windows x64 / OBS Studio 33.0.3
 - AMD Radeon RX 7900 XTXで実機確認済み
@@ -58,6 +60,8 @@ RX 7900 XTXでv0.3.0-alphaのApex配信7分間エラーなし、v0.4.0-betaのVC
 OBS終了後、EXEで導入した場合はWindowsの設定からアンインストール。ZIPで導入した場合は `obs-vcn-switch` フォルダのみ削除します。OBS本体・ユーザー設定は削除しません。
 
 ## English
+
+Standard streaming does not require the plugin. See the [built-in OBS AMF options](README.md#standard-streaming-no-plugin-required).
 
 OBS VCN Switch sets AMD AMF VCN routing options for OBS Enhanced Broadcasting H.264/HEVC encoders without changing the stream quality, bitrate or recording settings.
 

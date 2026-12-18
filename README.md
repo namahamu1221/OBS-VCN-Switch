@@ -32,18 +32,32 @@ Switch the AMD VCN instance used by OBS Enhanced Broadcasting without disabling 
 
 Lua版には旧版の詳細設定も残しています。DLL版と同時に有効にしないでください。
 
-## DLL版：ローカルビルド
-ネイティブ版を使うには、OBS Studio 33.0.3 と ABI の合う x64 の libobs・obs-frontend-api の CMake 開発パッケージ、対応する Qt6 Core/Widgets、Visual Studio C++ (x64)、CMake 3.24以上が必要です。通常の OBS インストールだけでは開発用ライブラリが不足します。SDK の取得・ビルドは [OBS Studio](https://github.com/obsproject/obs-studio) および [公式プラグインテンプレート](https://github.com/obsproject/obs-plugintemplate) を参照してください。SDK は同梱しません。
+## DLL版：ローカルビルド（Windows x64 / OBS 33.0.3）
+Visual Studio 2026（C++によるデスクトップ開発、MSVC v143 14.44、Windows SDK 10.0.26100.0）、CMake 4.2以上、Gitを用意してください。
 
-PowerShell:
+リポジトリのルートでPowerShellを実行:
 ```powershell
-.\scripts\build.ps1 -ObsSdk "C:\path\to\obs-sdk" -Qt "C:\path\to\qt"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ```
-成果物: `staging/obs-plugins/64bit/obs-vcn-switch.dll` と `dist/OBS-VCN-Switch-v0.3.0-alpha-windows-x64.zip`。
+実行ポリシーの指定はこのPowerShellプロセスに限定されます。初回は公式 OBS Studio 33.0.3 のソース・サブモジュール・対応する obs-deps と Qt6 を取得し、libobs / obs-frontend-api をビルドします。公式プリセットの依存アーカイブのハッシュ検証を利用します。ブラウザーとコアモジュールなどは無効化し、OBS本体はビルド・インストールしません。インターネット接続と十分な空き容量が必要です。次回以降は取得済みの依存関係とビルドキャッシュを再利用します。
 
-OBSを終了し、Lua版を削除してから DLL を OBS の同じ相対フォルダへコピーします。起動後「ツール」→「OBS VCN Switch」。設定はモジュール設定ディレクトリの settings.ini に保存されます。更新・削除時はOBSを終了してください。
+- DLL: `staging/obs-vcn-switch/obs-vcn-switch.dll`
+- 配布 ZIP: `dist/OBS-VCN-Switch-v0.3.0-alpha-windows-x64.zip`
+- SDK/中間ファイル: `.deps/` と `build/`（Git管理対象外）
 
-ビルド手順は未検証で、OBS 33.0.3 の開発パッケージに合わせて調整が必要な場合があります。現時点では DLL の配布はまだ行っていません。
+既存のOBS 33.0.3の開発用SDKと対応するQtを利用する場合は、`-ObsSdk` と `-Qt` の両方を指定することもできます。通常のOBSインストールは開発用SDKではありません。CMakeキャッシュに別のSDKやジェネレーターが残る場合は、ローカルの `build/` を別名に退避して再実行してください。
+
+### インストール（OBS Studio 33.0以降）
+1. 先に旧Luaスクリプトを無効化・削除してOBSを完全に終了する。
+2. ZIPを展開し、中の `obs-vcn-switch` フォルダを `C:\ProgramData\obs-studio\plugins\` にコピーする。
+3. `C:\ProgramData\obs-studio\plugins\obs-vcn-switch\obs-vcn-switch.dll` になっていることを確認。
+4. OBSを起動し「ツール」→「OBS VCN Switch」を開く。
+
+OBS本体の `core` フォルダにはコピーしないでください。ポータブル版の場合は対応するOBSルートの `plugins` フォルダを使用します。設定はモジュール設定ディレクトリの settings.ini に保存されます。更新・削除時はOBSを終了してください。
+
+参照: [OBS公式の新しいプラグイン配置先](https://obsproject.com/kb/legacy-plugin-developer-info) / [OBS 33.0.3 ビルドプリセット](https://github.com/obsproject/obs-studio/blob/33.0.3/CMakePresets.json)
+
+このWindowsビルド手順は実機で未検証です。エラーが発生した場合はPowerShellの出力を確認してください。現時点ではDLLの配布はまだ行っていません。
 
 ## 診断・テスト
 OBSの統計、タスクマネージャーの Video Codec 0/1、OBSログの `VCN Switch` を確認。

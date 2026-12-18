@@ -4,6 +4,9 @@
 #include <util/bmem.h>
 #include "optimizer.hpp"
 #include <QAction>
+#include <QApplication>
+#include <QClipboard>
+#include <QDateTime>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -22,17 +25,64 @@
 #include <QVBoxLayout>
 #include <memory>
 #include <exception>
+#ifdef _WIN32
+#include <dxgi.h>
+#include <wrl/client.h>
+#endif
 
 OBS_DECLARE_MODULE()
 MODULE_EXPORT const char *obs_module_name(void) { return "OBS VCN Switch"; }
-MODULE_EXPORT const char *obs_module_description(void) { return "AMD Enhanced Broadcasting VCN selector v0.3.0-alpha"; }
+MODULE_EXPORT const char *obs_module_description(void) { return "AMD Enhanced Broadcasting VCN selector v0.4.0-beta"; }
 
 namespace {
 using namespace vcnswitch;
-constexpr auto tag="[VCN Switch 0.3.0-alpha]";
+constexpr auto tag="[VCN Switch 0.4.0-beta]";
 Config config;
 QString config_path;
-QString report=QStringLiteral("まだ配信開始テストが実行されていません。");
+QString report;
+QString last_time;
+bool ja() { const char *locale=obs_get_locale(); return japanese_locale(locale?locale:""); }
+QString tr(const char *jp,const char *en) { return QString::fromUtf8(ja()?jp:en); }
+struct GpuInfo { bool complete=false; QStringList amd; };
+GpuInfo detect_gpu()
+{
+    GpuInfo result;
+#ifdef _WIN32
+    Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
+    if(FAILED(CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()))))return result;
+    for(UINT i=0;;++i){
+        Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
+        const HRESULT hr=factory->EnumAdapters1(i,adapter.GetAddressOf());
+        if(hr==DXGI_ERROR_NOT_FOUND){result.complete=true;break;}
+        if(FAILED(hr))break;
+        DXGI_ADAPTER_DESC1 desc{};
+        if(FAILED(adapter->GetDesc1(&desc)))return result;
+        if(amd_adapter(desc.VendorId,(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)!=0))
+            result.amd.append(QString::fromWCharArray(desc.Description));
+    }
+#endif
+    return result;
+}
+QString gpu_label(const GpuInfo &gpu)
+{
+    if(!gpu.amd.isEmpty())
+        return tr("AMD GPU: ","AMD GPU: ")+gpu.amd.join(", ")+ "\n" +
+            tr("VCN数・手動指定の対応状況は未確認。","VCN count and manual routing support not verified.");
+    if(gpu.complete)return tr("AMD GPUは検出されませんでした。","No AMD GPU detected.");
+    return tr("GPU検出が完了しませんでした。","GPU detection incomplete.");
+}
+QString outcome_label(Outcome value)
+{
+    switch(value){
+    case Outcome::Disabled:return tr("無効：設定変更なし","Disabled: no changes");
+    case Outcome::NoTargets:return tr("対象なし：通常配信または未対応","No targets: normal stream or unsupported timing");
+    case Outcome::AllUpdated:return tr("設定更新成功","Settings updated");
+    case Outcome::Partial:return tr("一部更新","Partially updated");
+    case Outcome::Skipped:return tr("対象はあるが変更なし","Targets found; no updates");
+    case Outcome::Failed:return tr("設定更新失敗","Settings update failed");
+    }
+    return {};
+}
 QPointer<QAction> menu_action;
 
 void load_config()
@@ -107,7 +157,11 @@ bool apply_encoder(void *param,obs_encoder_t *encoder)
 void on_event(enum obs_frontend_event event,void *)
 {
     if(event!=OBS_FRONTEND_EVENT_STREAMING_STARTING)return;
-    if(!config.enabled){report="VCN Switch disabled; no changes.";blog(LOG_INFO,"%s Disabled",tag);return;}
+    last_time=QDateTime::currentDateTime().toString(Qt::ISODate);
+    if(!config.enabled){
+        report=last_time+"\n"+outcome_label(Outcome::Disabled);
+        blog(LOG_INFO,"%s Disabled",tag);return;
+    }
     Counts c;
     for(unsigned i=0;i<64;++i){
         const auto name=std::string(prefix)+std::to_string(i);
@@ -119,35 +173,53 @@ void on_event(enum obs_frontend_event event,void *)
     QString summary=QString("found=%1 updated=%2 skipped=%3 failed=%4; VCN routing not verified")
         .arg(c.found).arg(c.updated).arg(c.skipped).arg(c.failed);
     if(!c.found)note(c,LOG_WARNING,"No multitrack encoders found. Normal stream or unsupported OBS timing.");
-    report=summary+"\n"+c.lines.join("\n");
+    report=last_time+"\n"+outcome_label(outcome(true,c.found,c.updated,c.skipped,c.failed))+
+        "\n"+tr("検出 / 更新 / スキップ / 失敗: ","Found / Updated / Skipped / Failed: ")+
+        QString("%1 / %2 / %3 / %4").arg(c.found).arg(c.updated).arg(c.skipped).arg(c.failed)+
+        "\n"+tr("実際のVCN割り当ては未検証（タスクマネージャー等で確認）。",
+                    "Physical VCN routing is not verified; check Task Manager.")+
+        "\n"+summary+"\n"+c.lines.join("\n");
     blog(LOG_INFO,"%s %s",tag,qPrintable(summary));
 }
 void open_dialog()
 {
     auto *parent=static_cast<QWidget*>(obs_frontend_get_main_window());
     QDialog dlg(parent);
-    dlg.setWindowTitle("OBS VCN Switch v0.3.0-alpha");
-    dlg.setMinimumWidth(420);
+    dlg.setWindowTitle("OBS VCN Switch v0.4.0-beta");
+    dlg.setMinimumWidth(460);
     auto *layout=new QVBoxLayout(&dlg);
-    auto *hint=new QLabel(QStringLiteral("AMD H.264 / HEVC • Enhanced Broadcasting\n設定は次回配信開始時に適用されます。"),&dlg);
+    auto *hint=new QLabel(tr("AMD H.264 / HEVC • Enhanced Broadcasting\n設定は次回配信開始時に適用されます。","AMD H.264 / HEVC • Enhanced Broadcasting\nChanges apply at the next stream start."),&dlg);
     hint->setWordWrap(true);layout->addWidget(hint);
-    auto *enable=new QCheckBox(QStringLiteral("VCN Switch を有効にする"),&dlg);
+    auto *gpu=new QLabel(gpu_label(detect_gpu()),&dlg);
+    gpu->setWordWrap(true);layout->addWidget(gpu);
+    auto *enable=new QCheckBox(tr("VCN Switch を有効にする","Enable VCN Switch"),&dlg);
     enable->setChecked(config.enabled);layout->addWidget(enable);
     auto *form=new QFormLayout;layout->addLayout(form);
     auto *preset=new QComboBox(&dlg);
-    preset->addItem(QStringLiteral("SmartAccess Video（自動分散）"),0);
-    preset->addItem(QStringLiteral("VCN 0（実験的）"),1);
-    preset->addItem(QStringLiteral("VCN 1（実験的）"),2);
+    preset->addItem(tr("SmartAccess Video（自動分散）","SmartAccess Video (automatic)"),0);
+    preset->addItem(tr("VCN 0（実験的）","VCN 0 (experimental)"),1);
+    preset->addItem(tr("VCN 1（実験的）","VCN 1 (experimental)"),2);
     preset->setCurrentIndex(preset->findData(static_cast<int>(config.preset)));
     preset->setEnabled(config.enabled);
-    form->addRow(QStringLiteral("配信エンコーダー"),preset);
+    form->addRow(tr("配信エンコーダー","Streaming encoders"),preset);
     QObject::connect(enable,&QCheckBox::toggled,preset,&QWidget::setEnabled);
-    auto *details_button=new QPushButton(QStringLiteral("直近の診断結果を表示"),&dlg);
+    auto *details_button=new QPushButton(tr("直近の診断結果を表示","Show last diagnostics"),&dlg);
     details_button->setCheckable(true);layout->addWidget(details_button);
-    auto *details=new QPlainTextEdit(report,&dlg);
+    auto *details=new QPlainTextEdit(report.isEmpty()?tr("まだ配信開始テストが実行されていません。","No stream-start test yet."):report,&dlg);
     details->setReadOnly(true);details->setVisible(false);layout->addWidget(details);
     QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){details->setVisible(show);dlg.adjustSize();});
+    auto *copy=new QPushButton(tr("診断結果をコピー","Copy diagnostics"),&dlg);
+    copy->setVisible(false);layout->addWidget(copy);
+    QObject::connect(details_button,&QPushButton::toggled,copy,&QWidget::setVisible);
+    QObject::connect(copy,&QPushButton::clicked,&dlg,[&]{
+        QApplication::clipboard()->setText(QString("OBS VCN Switch v%1\nOBS %2\n").arg(QString::fromUtf8(version),QString::fromUtf8(obs_get_version_string()))+gpu->text()+"\n"+details->toPlainText());
+    });
+    auto *about=new QLabel("v0.4.0-beta | namahamu1221",&dlg);
+    layout->addWidget(about);
+    QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){if(show)details->setPlainText(report.isEmpty()?tr("まだ配信開始テストが実行されていません。","No stream-start test yet."):report);});
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dlg);
+    buttons->button(QDialogButtonBox::Ok)->setText(tr("OK","OK"));
+    buttons->button(QDialogButtonBox::Cancel)->setText(tr("キャンセル","Cancel"));
     layout->addWidget(buttons);
     QObject::connect(buttons,&QDialogButtonBox::rejected,&dlg,&QDialog::reject);
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dlg,[&]{
@@ -156,7 +228,7 @@ void open_dialog()
         next.preset=mode_from_int(preset->currentData().toInt(),false);
         next.advanced=false;
         if(!save_config(next)){
-            QMessageBox::warning(&dlg,QStringLiteral("保存失敗"),QStringLiteral("設定ファイルを保存できませんでした。"));
+            QMessageBox::warning(&dlg,tr("保存失敗","Save failed"),tr("設定ファイルを保存できませんでした。","Could not save settings."));
             return;
         }
         config=next;dlg.accept();

@@ -8,8 +8,21 @@
 #include <array>
 
 namespace vcnswitch {
-inline constexpr auto version = "0.3.0-alpha";
+inline constexpr auto version = "0.4.0-beta";
 inline constexpr std::string_view prefix = "multitrack video video encoder ";
+inline bool japanese_locale(std::string_view locale) {
+    return locale == "ja" || locale.starts_with("ja-") || locale.starts_with("ja_");
+}
+enum class Outcome { Disabled, NoTargets, AllUpdated, Partial, Skipped, Failed };
+inline Outcome outcome(bool enabled,unsigned found,unsigned updated,unsigned skipped,unsigned failed) {
+    if(!enabled)return Outcome::Disabled;
+    if(!found)return Outcome::NoTargets;
+    if(failed && !updated)return Outcome::Failed;
+    if(updated && (failed || skipped || updated!=found))return Outcome::Partial;
+    if(!updated)return Outcome::Skipped;
+    return Outcome::AllUpdated;
+}
+inline bool amd_adapter(unsigned vendor,bool software) { return vendor==0x1002u && !software; }
 enum class Mode { Auto, Vcn0, Vcn1, Keep, PerTrack };
 inline constexpr int track_count = 8;
 struct Config {

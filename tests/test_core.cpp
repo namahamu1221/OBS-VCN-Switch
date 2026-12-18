@@ -20,5 +20,15 @@ int main() {
     Config c;c.mode=Mode::PerTrack;assert(c.for_track(1)==Mode::Vcn1);assert(c.for_track(42)==Mode::Vcn1);c.preset=Mode::Vcn0;assert(c.for_track(42)==Mode::Vcn0);c.preset=Mode::Auto;assert(c.for_track(1)==Mode::Auto);c.advanced=true;c.tracks[1]=Mode::Vcn1;c.tracks[2]=Mode::Keep;
     assert(c.for_track(1)==Mode::Vcn1 && c.for_track(2)==Mode::Keep && c.for_track(12)==Mode::Auto);
     assert(mode_from_int(-2)==Mode::Auto && mode_from_int(4,false)==Mode::Auto);
+    assert(japanese_locale("ja-JP") && japanese_locale("ja") && japanese_locale("ja_JP"));
+    assert(!japanese_locale("en-US") && !japanese_locale("javanese"));
+    assert(amd_adapter(0x1002,false) && !amd_adapter(0x1002,true) && !amd_adapter(0x10de,false));
+    assert(outcome(false,0,0,0,0)==Outcome::Disabled);
+    assert(outcome(true,0,0,0,0)==Outcome::NoTargets);
+    assert(outcome(true,5,5,0,0)==Outcome::AllUpdated);
+    assert(outcome(true,5,4,0,1)==Outcome::Partial);
+    assert(outcome(true,5,4,1,0)==Outcome::Partial);
+    assert(outcome(true,5,0,5,0)==Outcome::Skipped);
+    assert(outcome(true,5,0,4,1)==Outcome::Failed);
     std::cout<<"PASS: C++ codec selection, per-track, safe option rewrite, idempotence, malformed input, skip\n";
 }

@@ -6,7 +6,8 @@ param(
     [string]$Qt,
     [string]$Generator = 'Visual Studio 18 2026',
     [string]$Toolset = 'v143,version=14.44',
-    [switch]$Fresh
+    [switch]$Fresh,
+    [switch]$Installer
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -115,8 +116,28 @@ if (-not (Test-Path -LiteralPath $dll)) { throw "DLL not found: $dll" }
 
 Write-Host '[4/4] Packaging OBS 33 plugin folder...'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
-$zip = Join-Path $dist 'OBS-VCN-Switch-v0.3.0-alpha-windows-x64.zip'
+$zip = Join-Path $dist 'OBS-VCN-Switch-v0.4.0-beta-windows-x64.zip'
 Compress-Archive -Path (Join-Path $stage 'obs-vcn-switch') -DestinationPath $zip -Force
 Write-Host "Created: $zip"
 Write-Host "DLL: $dll"
 Write-Host 'OBS was not modified. See README for manual installation.'
+
+if ($Installer) {
+    $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    $iscc = if ($compiler) { $compiler.Source } else { $null }
+    if (-not $iscc) {
+        foreach ($programs in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
+            if (-not $programs) { continue }
+            foreach ($major in @('7','6')) {
+                $candidate = Join-Path $programs "Inno Setup $major/ISCC.exe"
+                if (Test-Path -LiteralPath $candidate) { $iscc = $candidate; break }
+            }
+            if ($iscc) { break }
+        }
+    }
+    if (-not $iscc) { throw 'ZIP was built. Install Inno Setup 6.3+ or 7 for -Installer.' }
+    Invoke-Checked $iscc @((Join-Path $root 'installer/obs-vcn-switch.iss'))
+    $setup = Join-Path $dist 'OBS-VCN-Switch-v0.4.0-beta-windows-x64-setup.exe'
+    if (-not (Test-Path -LiteralPath $setup)) { throw "Installer not found: $setup" }
+    Write-Host "Created: $setup"
+}

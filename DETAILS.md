@@ -26,7 +26,7 @@ Twitch Enhanced BroadcastingのAMD H.264 / HEVCエンコーダーに、配信開
 - GPU名とAMFエンコーダー数の検出、VCN 1の選択制限、診断結果表示・コピー
 
 ### ダウンロード
-配布は [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases) から行う予定です。公開前は[ビルド手順](BUILD.md)を参照してください。
+配布先は [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases) です。自分でビルドする場合は[ビルド手順](BUILD.md)を参照してください。
 
 | ファイル | 用途 |
 |---|---|
@@ -78,7 +78,7 @@ OBS VCN Switch sets AMD AMF VCN routing options for OBS Enhanced Broadcasting H.
 - AMD H.264 / HEVC only. AV1 and non-AMF encoders are excluded.
 
 ### Download and install
-Release packages are planned for [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases). Until published, see the [build instructions](BUILD.md).
+Release packages: [GitHub Releases](https://github.com/namahamu1221/OBS-VCN-Switch/releases). To build from source, see the [build instructions](BUILD.md).
 
 Choose the versioned Windows x64 setup EXE for standard installations, or ZIP for manual/portable installations. Stop streaming and recording, close OBS, and disable any earlier experimental routing tools before installing.
 

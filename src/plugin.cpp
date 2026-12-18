@@ -67,19 +67,19 @@ QString gpu_label(const GpuInfo &gpu)
 {
     if(!gpu.amd.isEmpty())
         return tr("AMD GPU: ","AMD GPU: ")+gpu.amd.join(", ")+ "\n" +
-            tr("VCN数・手動指定の対応状況は未確認。","VCN count and manual routing support not verified.");
-    if(gpu.complete)return tr("AMD GPUは検出されませんでした。","No AMD GPU detected.");
-    return tr("GPU検出が完了しませんでした。","GPU detection incomplete.");
+            tr("VCNの搭載数・固定指定の可否はGPU検出だけでは判定できません。","GPU detection alone cannot determine the number of VCN engines or support for manual assignment.");
+    if(gpu.complete)return tr("AMD GPUが検出されませんでした。","No AMD GPU detected.");
+    return tr("GPU情報を取得できませんでした。","Could not retrieve GPU information.");
 }
 QString outcome_label(Outcome value)
 {
     switch(value){
-    case Outcome::Disabled:return tr("無効：設定変更なし","Disabled: no changes");
-    case Outcome::NoTargets:return tr("対象なし：通常配信または未対応","No targets: normal stream or unsupported timing");
-    case Outcome::AllUpdated:return tr("設定更新成功","Settings updated");
-    case Outcome::Partial:return tr("一部更新","Partially updated");
-    case Outcome::Skipped:return tr("対象はあるが変更なし","Targets found; no updates");
-    case Outcome::Failed:return tr("設定更新失敗","Settings update failed");
+    case Outcome::Disabled:return tr("無効：設定を変更していません","Disabled: no settings changed");
+    case Outcome::NoTargets:return tr("対象エンコーダーが見つかりませんでした","No matching encoders found");
+    case Outcome::AllUpdated:return tr("設定の更新に成功しました","Settings updated successfully");
+    case Outcome::Partial:return tr("一部のエンコーダーの設定を更新しました","Some encoder settings were updated");
+    case Outcome::Skipped:return tr("対象エンコーダーの設定は変更されませんでした","No matching encoder settings were changed");
+    case Outcome::Failed:return tr("設定の更新に失敗しました","Settings update failed");
     }
     return {};
 }
@@ -174,12 +174,12 @@ void on_event(enum obs_frontend_event event,void *)
         .arg(c.found).arg(c.updated).arg(c.skipped).arg(c.failed);
     if(!c.found)note(c,LOG_WARNING,"No multitrack encoders found. Normal stream or unsupported OBS timing.");
     report=last_time+"\n"+outcome_label(outcome(true,c.found,c.updated,c.skipped,c.failed))+
-        "\n"+tr("検出: %1 件","Found: %1").arg(c.found)+
-        "\n"+tr("更新成功: %1 件","Updated: %1").arg(c.updated)+
-        "\n"+tr("スキップ: %1 件","Skipped: %1").arg(c.skipped)+
-        "\n"+tr("失敗: %1 件","Failed: %1").arg(c.failed)+
-        "\n"+tr("実際のVCN割り当ては未検証（タスクマネージャー等で確認）。",
-                    "Physical VCN routing is not verified; check Task Manager.")+
+        "\n"+tr("検出：%1件","Encoders found: %1").arg(c.found)+
+        "\n"+tr("更新成功：%1件","Successfully updated: %1").arg(c.updated)+
+        "\n"+tr("スキップ：%1件","Skipped: %1").arg(c.skipped)+
+        "\n"+tr("失敗：%1件","Failed: %1").arg(c.failed)+
+        "\n"+tr("実際のVCN割り当ては、タスク マネージャーなどで確認してください。",
+                    "Actual VCN assignment is not verified. Check Task Manager.")+
         "\n\n"+c.lines.join("\n\n");
     blog(LOG_INFO,"%s %s",tag,qPrintable(summary));
 }
@@ -190,26 +190,26 @@ void open_dialog()
     dlg.setWindowTitle("OBS VCN Switch v0.4.0-beta");
     dlg.setMinimumWidth(460);
     auto *layout=new QVBoxLayout(&dlg);
-    auto *hint=new QLabel(tr("AMD H.264 / HEVC • Enhanced Broadcasting\n設定は次回配信開始時に適用されます。","AMD H.264 / HEVC • Enhanced Broadcasting\nChanges apply at the next stream start."),&dlg);
+    auto *hint=new QLabel(tr("AMD H.264 / HEVC • Enhanced Broadcasting\n設定は次回の配信開始時に適用されます。","AMD H.264 / HEVC • Enhanced Broadcasting\nChanges take effect the next time you start streaming."),&dlg);
     hint->setWordWrap(true);layout->addWidget(hint);
     auto *gpu=new QLabel(gpu_label(detect_gpu()),&dlg);
     gpu->setWordWrap(true);layout->addWidget(gpu);
-    auto *enable=new QCheckBox(tr("VCN Switch を有効にする","Enable VCN Switch"),&dlg);
+    auto *enable=new QCheckBox(tr("VCN Switchを有効にする","Enable VCN Switch"),&dlg);
     enable->setChecked(config.enabled);layout->addWidget(enable);
     auto *form=new QFormLayout;layout->addLayout(form);
     auto *preset=new QComboBox(&dlg);
-    preset->addItem(tr("SmartAccess Video（自動分散）","SmartAccess Video (automatic)"),0);
-    preset->addItem(tr("VCN 0（実験的）","VCN 0 (experimental)"),1);
-    preset->addItem(tr("VCN 1（実験的）","VCN 1 (experimental)"),2);
+    preset->addItem(tr("SmartAccess Video（自動分散）","SmartAccess Video (automatic assignment)"),0);
+    preset->addItem(tr("VCN 0 固定（実験的）","VCN 0 (fixed, experimental)"),1);
+    preset->addItem(tr("VCN 1 固定（実験的）","VCN 1 (fixed, experimental)"),2);
     preset->setCurrentIndex(preset->findData(static_cast<int>(config.preset)));
     preset->setEnabled(config.enabled);
-    form->addRow(tr("配信エンコーダー","Streaming encoders"),preset);
+    form->addRow(tr("VCN割り当て","VCN assignment"),preset);
     QObject::connect(enable,&QCheckBox::toggled,preset,&QWidget::setEnabled);
-    auto *details_button=new QPushButton(tr("直近の診断結果を表示","Show last diagnostics"),&dlg);
+    auto *details_button=new QPushButton(tr("最新の診断結果を表示","Show latest diagnostics"),&dlg);
     details_button->setCheckable(true);layout->addWidget(details_button);
-    auto *details=new QPlainTextEdit(report.isEmpty()?tr("まだ配信開始テストが実行されていません。","No stream-start test yet."):report,&dlg);
+    auto *details=new QPlainTextEdit(report.isEmpty()?tr("診断結果はまだありません。配信を開始すると表示されます。","No diagnostics yet. Start streaming to generate a report."):report,&dlg);
     details->setReadOnly(true);details->setVisible(false);layout->addWidget(details);
-    QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){details->setVisible(show);dlg.adjustSize();});
+    QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){details->setVisible(show);details_button->setText(show?tr("診断結果を閉じる","Hide diagnostics"):tr("最新の診断結果を表示","Show latest diagnostics"));dlg.adjustSize();});
     auto *copy=new QPushButton(tr("診断結果をコピー","Copy diagnostics"),&dlg);
     copy->setVisible(false);layout->addWidget(copy);
     QObject::connect(details_button,&QPushButton::toggled,copy,&QWidget::setVisible);
@@ -218,7 +218,7 @@ void open_dialog()
     });
     auto *about=new QLabel("v0.4.0-beta | namahamu1221",&dlg);
     layout->addWidget(about);
-    QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){if(show)details->setPlainText(report.isEmpty()?tr("まだ配信開始テストが実行されていません。","No stream-start test yet."):report);});
+    QObject::connect(details_button,&QPushButton::toggled,&dlg,[&](bool show){if(show)details->setPlainText(report.isEmpty()?tr("診断結果はまだありません。配信を開始すると表示されます。","No diagnostics yet. Start streaming to generate a report."):report);});
     auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel,&dlg);
     buttons->button(QDialogButtonBox::Ok)->setText(tr("OK","OK"));
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("キャンセル","Cancel"));
@@ -230,7 +230,7 @@ void open_dialog()
         next.preset=mode_from_int(preset->currentData().toInt(),false);
         next.advanced=false;
         if(!save_config(next)){
-            QMessageBox::warning(&dlg,tr("保存失敗","Save failed"),tr("設定ファイルを保存できませんでした。","Could not save settings."));
+            QMessageBox::warning(&dlg,tr("設定の保存に失敗しました","Unable to save settings"),tr("設定を保存できませんでした。再度お試しください。","The settings could not be saved. Please try again."));
             return;
         }
         config=next;dlg.accept();

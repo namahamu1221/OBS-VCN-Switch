@@ -28,8 +28,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [CustomMessages]
-english.ConfirmOBS=For OBS Studio 33.0.3 (Windows x64). Stop streaming and recording, exit OBS completely, and remove any VCN Switch / AMF Optimizer Lua scripts before installing. Continue?
-japanese.ConfirmOBS=OBS Studio 33.0.3 (Windows x64) 用です。配信・録画を停止してOBSを完全に終了し、旧Luaスクリプトを削除してからインストールしてください。続行しますか？
+english.ConfirmOBS=For OBS Studio 33.0.3 (Windows x64). Stop streaming and recording, exit OBS completely, and disable any earlier experimental VCN switching tools before installing. Continue?
+japanese.ConfirmOBS=OBS Studio 33.0.3 (Windows x64) 用です。配信・録画を停止してOBSを完全に終了し、以前の試作版を無効化してからインストールしてください。続行しますか？
 
 [Files]
 Source: "..\staging\obs-vcn-switch\obs-vcn-switch.dll"; DestDir: "{app}"; Flags: ignoreversion
